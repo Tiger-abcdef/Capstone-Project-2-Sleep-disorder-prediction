@@ -140,6 +140,9 @@ def explain(bundle: dict, X: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows).sort_values("effect", key=abs, ascending=False, ignore_index=True)
 
 
-def risk_band(prob: float, cutoff: float) -> str:
-    """'higher' when the model would flag this person, else 'lower'."""
-    return "higher" if prob >= cutoff else "lower"
+LABELS = {0: "No sleep disorder", 1: "Sleep disorder"}
+
+
+def predict_label(prob: float, cutoff: float) -> int:
+    """The model's class (1 = sleep disorder), using the cutoff chosen in training."""
+    return int(prob >= cutoff)

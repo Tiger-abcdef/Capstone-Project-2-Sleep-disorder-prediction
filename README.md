@@ -9,7 +9,7 @@ The model is a logistic regression trained on **NHANES 2005–2014** (28,415 US 
 |---|---|
 | AUC | 0.749 |
 | Diagnosed cases found (recall) | 64% |
-| Flag rule | estimated chance ≥ 8.1% (the survey average) |
+| Predicted label | 1 = sleep disorder when estimated chance ≥ 8.1% (the survey average), else 0 |
 
 > This is a screening estimate for learning purposes, **not a medical diagnosis**.
 
@@ -40,7 +40,8 @@ The tests check the feature rules against the notebook, the probability against 
 and the app itself using Streamlit's `AppTest`.
 
 ## Deploy on Streamlit Community Cloud
-Choose this repo, branch `main`, main file `app.py`, and Python 3.11 or newer.
+Choose this repo, branch `main`, main file `app.py`, and **Python 3.12** under Advanced settings.
+(Python 3.14 has no ready-made scikit-learn 1.6.1 package, which the saved model needs.)
 
 ## Data
 [NHANES](https://wwwn.cdc.gov/nchs/nhanes/) and the

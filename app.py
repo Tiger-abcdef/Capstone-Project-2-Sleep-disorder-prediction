@@ -14,8 +14,9 @@ from predict import (
     build_features,
     explain,
     load_bundle,
+    LABELS,
+    predict_label,
     predict_probability,
-    risk_band,
 )
 
 st.set_page_config(page_title="Sleep Disorder Risk", page_icon="🌙", layout="wide")
@@ -104,32 +105,28 @@ answers = Answers(
 )
 X = build_features(answers, bundle["features"])
 prob = predict_probability(bundle, X)
-band = risk_band(prob, cutoff)
-ratio = prob / cutoff
+label = predict_label(prob, cutoff)
 
 with right:
     with st.container(border=True):
-        st.subheader("Your estimate")
+        st.subheader("Model prediction")
+        message = f"#### {LABELS[label]}\nPredicted class: **{label}** ({'yes' if label else 'no'})"
+        if label:
+            st.error(message, icon="⚠️")
+        else:
+            st.success(message, icon="✅")
         st.metric(
             "Estimated chance of a diagnosed sleep disorder",
             f"{prob:.1%}",
-            delta=f"{(prob - cutoff) * 100:+.1f} points vs average ({cutoff:.1%})",
+            delta=f"{(prob - cutoff) * 100:+.1f} points vs cutoff ({cutoff:.1%})",
             delta_color="inverse",
         )
         st.progress(min(prob, 1.0))
-        if band == "higher":
-            st.error(
-                f"**Higher than average.** About {ratio:.1f}× the average adult's chance. "
-                "The model would flag this answer for a closer look.",
-                icon="⚠️",
-            )
-        else:
-            st.success(
-                f"**Lower than average.** Below the {cutoff:.1%} average, "
-                "so the model would not flag this answer.",
-                icon="✅",
-            )
-        st.caption("Updates as you change your answers.")
+        st.caption(
+            f"The model predicts **Sleep disorder** when the chance is **{cutoff:.1%} or higher**. "
+            "That cutoff is the share of surveyed adults with a diagnosis, chosen in training "
+            "because diagnoses are rare. Updates as you change your answers."
+        )
 
     with st.container(border=True):
         st.subheader("What moved your estimate")
@@ -172,8 +169,9 @@ with right:
 - **Model:** logistic regression on 17 features (sleep, body, blood pressure, health history, mood).
 - **Data:** NHANES 2005–2014, 28,415 US adults aged 20+. About **{cutoff:.1%}** had a diagnosed sleep disorder.
 - **Accuracy on unseen adults:** AUC **0.749** (0.5 is guessing, 1.0 is perfect).
-- **Flag rule:** answers at or above the average risk ({cutoff:.1%}) are flagged. This finds 64% of diagnosed cases,
-  but 83% of flagged people have no diagnosis.
+- **Label:** trained to predict 1 = sleep disorder (a doctor told them) or 0 = none.
+- **Cutoff:** a chance of {cutoff:.1%} or higher is labelled 1. This finds 64% of diagnosed cases,
+  but 83% of people labelled 1 have no diagnosis.
 - **Limits:** undiagnosed people count as "no disorder", and the model may not work outside the US.
 """
         )

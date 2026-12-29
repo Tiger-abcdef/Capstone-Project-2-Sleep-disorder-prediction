@@ -20,6 +20,8 @@ def test_app_loads_with_estimate():
     assert at.title[0].value.endswith("Sleep Disorder Risk Check")
     assert 0 < percent(at) < 100
     assert len(at.success) + len(at.error) == 1
+    assert at.success and "No sleep disorder" in at.success[0].value  # default answers are low risk
+    assert "Predicted class: **0**" in at.success[0].value
 
 
 def test_less_sleep_and_worse_mood_raise_estimate():
@@ -31,7 +33,8 @@ def test_less_sleep_and_worse_mood_raise_estimate():
     at.run()
     assert not at.exception
     assert percent(at) > before
-    assert at.error, "a high-risk answer should be flagged"
+    assert at.error, "a high-risk answer should be labelled 1"
+    assert "Sleep disorder" in at.error[0].value and "Predicted class: **1**" in at.error[0].value
 
 
 def test_unknown_measurements_disable_inputs_and_still_predict():

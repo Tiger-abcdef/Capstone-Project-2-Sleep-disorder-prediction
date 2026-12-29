@@ -3,7 +3,9 @@ import math
 import numpy as np
 import pytest
 
-from predict import Answers, bmi_level, build_features, explain, load_bundle, predict_probability, risk_band
+from predict import (
+    LABELS, Answers, bmi_level, build_features, explain, load_bundle, predict_label, predict_probability,
+)
 
 
 @pytest.fixture(scope="module")
@@ -92,8 +94,15 @@ def test_risk_moves_in_expected_direction(bundle):
                   mood=[3] * 6, waist_cm=125, weight_kg=120)
     p_low, p_high = (predict_probability(bundle, build_features(a, bundle["features"])) for a in (low, high))
     assert p_low < bundle["cutoff"] < p_high
-    assert risk_band(p_low, bundle["cutoff"]) == "lower"
-    assert risk_band(p_high, bundle["cutoff"]) == "higher"
+    assert predict_label(p_low, bundle["cutoff"]) == 0
+    assert predict_label(p_high, bundle["cutoff"]) == 1
+
+
+def test_label_uses_cutoff_inclusively(bundle):
+    c = bundle["cutoff"]
+    assert predict_label(c, c) == 1
+    assert predict_label(c - 1e-9, c) == 0
+    assert LABELS == {0: "No sleep disorder", 1: "Sleep disorder"}
 
 
 def test_explanation_adds_up_to_prediction(bundle):
